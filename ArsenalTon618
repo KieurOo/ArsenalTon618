@@ -1,0 +1,341 @@
+-- Ton618 GUI + Hitbox Expander (merged)
+-- Place this LocalScript under StarterGui
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+
+-- Create ScreenGui (Ton618 visuals kept)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Ton618_GUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Main frame
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.new(0, 420, 0, 320)
+main.Position = UDim2.new(0.3, 0, 0.2, 0)
+main.BackgroundColor3 = Color3.fromRGB(24, 28, 31)
+main.BorderSizePixel = 0
+main.AnchorPoint = Vector2.new(0,0)
+main.Parent = screenGui
+main.Visible = true
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 14)
+mainCorner.Parent = main
+
+-- Left accent
+local accent = Instance.new("Frame")
+accent.Name = "Accent"
+accent.Size = UDim2.new(0, 8, 1, 0)
+accent.Position = UDim2.new(0, 0, 0, 0)
+accent.BackgroundColor3 = Color3.fromRGB(170, 40, 40)
+accent.BorderSizePixel = 0
+accent.Parent = main
+local accentCorner = Instance.new("UICorner")
+accentCorner.CornerRadius = UDim.new(0, 8)
+accentCorner.Parent = accent
+
+-- Top area
+local topFrame = Instance.new("Frame")
+topFrame.Name = "Top"
+topFrame.Size = UDim2.new(1, -18, 0, 60)
+topFrame.Position = UDim2.new(0, 18, 0, 8)
+topFrame.BackgroundTransparency = 1
+topFrame.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Parent = topFrame
+title.Size = UDim2.new(1, 0, 0, 26)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.Text = "Ton 618"
+title.TextSize = 26
+title.TextColor3 = Color3.fromRGB(224, 80, 80)
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Parent = topFrame
+subtitle.Size = UDim2.new(1, 0, 0, 18)
+subtitle.Position = UDim2.new(0, 0, 0, 30)
+subtitle.BackgroundTransparency = 1
+subtitle.Font = Enum.Font.Gotham
+subtitle.Text = "Realistic Utility"
+subtitle.TextSize = 12
+subtitle.TextColor3 = Color3.fromRGB(160,160,160)
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Toggle button area (left)
+local buttonFrame = Instance.new("Frame")
+buttonFrame.Name = "ButtonFrame"
+buttonFrame.Size = UDim2.new(0.58, -20, 0, 120)
+buttonFrame.Position = UDim2.new(0, 18, 0, 80)
+buttonFrame.BackgroundTransparency = 1
+buttonFrame.Parent = main
+
+local toggleButton = Instance.new("TextButton")
+toggleButton.Parent = buttonFrame
+toggleButton.Name = "ToggleButton"
+toggleButton.Size = UDim2.new(1, 0, 0, 86)
+toggleButton.Position = UDim2.new(0, 0, 0, 0)
+toggleButton.BackgroundColor3 = Color3.fromRGB(38, 42, 46)
+toggleButton.BorderSizePixel = 0
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.TextSize = 18
+toggleButton.TextColor3 = Color3.fromRGB(240,240,240)
+toggleButton.Text = "Enable Silent Aim"
+toggleButton.AutoButtonColor = true
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 10)
+toggleCorner.Parent = toggleButton
+
+local indicator = Instance.new("Frame")
+indicator.Name = "Indicator"
+indicator.Size = UDim2.new(0, 18, 0, 18)
+indicator.Position = UDim2.new(1, -26, 0.5, -9)
+indicator.BackgroundColor3 = Color3.fromRGB(150,150,150)
+indicator.BorderSizePixel = 0
+indicator.Parent = toggleButton
+local indCorner = Instance.new("UICorner")
+indCorner.CornerRadius = UDim.new(0, 9)
+indCorner.Parent = indicator
+
+-- Right info area
+local infoFrame = Instance.new("Frame")
+infoFrame.Name = "InfoFrame"
+infoFrame.Size = UDim2.new(0.4, -18, 0, 160)
+infoFrame.Position = UDim2.new(0.6, 0, 0, 80)
+infoFrame.BackgroundTransparency = 1
+infoFrame.Parent = main
+
+local playersLabel = Instance.new("TextLabel")
+playersLabel.Parent = infoFrame
+playersLabel.Size = UDim2.new(1, 0, 0, 36)
+playersLabel.Position = UDim2.new(0, 0, 0, 0)
+playersLabel.BackgroundTransparency = 1
+playersLabel.Font = Enum.Font.Gotham
+playersLabel.TextSize = 16
+playersLabel.TextColor3 = Color3.fromRGB(220,220,220)
+playersLabel.Text = "Players: 0"
+playersLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Parent = infoFrame
+statusLabel.Size = UDim2.new(1, 0, 0, 36)
+statusLabel.Position = UDim2.new(0, 0, 0, 44)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 14
+statusLabel.TextColor3 = Color3.fromRGB(180,180,180)
+statusLabel.Text = "Silent Aim: OFF"
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Small hint
+local hint = Instance.new("TextLabel")
+hint.Parent = main
+hint.Size = UDim2.new(1, -28, 0, 22)
+hint.Position = UDim2.new(0, 14, 1, -42)
+hint.BackgroundTransparency = 1
+hint.Font = Enum.Font.Gotham
+hint.TextSize = 12
+hint.TextColor3 = Color3.fromRGB(150,150,150)
+hint.Text = "Press K to toggle • Drag the panel to move"
+hint.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Small hide button bottom-left (outside main)
+local hideBtn = Instance.new("TextButton")
+hideBtn.Parent = screenGui
+hideBtn.Name = "HideBtn"
+hideBtn.Size = UDim2.new(0, 120, 0, 36)
+hideBtn.Position = UDim2.new(0, 12, 1, -58)
+hideBtn.AnchorPoint = Vector2.new(0,0)
+hideBtn.BackgroundColor3 = Color3.fromRGB(30,34,37)
+hideBtn.BorderSizePixel = 0
+hideBtn.Text = "Hide Ton 618"
+hideBtn.Font = Enum.Font.Gotham
+hideBtn.TextSize = 14
+hideBtn.TextColor3 = Color3.fromRGB(220,220,220)
+local hideCorner = Instance.new("UICorner")
+hideCorner.CornerRadius = UDim.new(0,10)
+hideCorner.Parent = hideBtn
+
+-- Dragging logic for main
+do
+	local dragging = false
+	local dragStart
+	local startPos
+	main.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = true
+			dragStart = input.Position
+			startPos = main.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local delta = input.Position - dragStart
+			local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+			TweenService:Create(main, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = newPos}):Play()
+		end
+	end)
+end
+
+-- Player count update
+local function updatePlayerCount()
+	playersLabel.Text = ("Players: %d"):format(#Players:GetPlayers())
+end
+updatePlayerCount()
+Players.PlayerAdded:Connect(updatePlayerCount)
+Players.PlayerRemoving:Connect(updatePlayerCount)
+
+-- ============================
+-- Hitbox expander (moved from old script)
+-- ============================
+local enabled = false
+local modified = {} -- keyed by UserId -> { partName -> props }
+
+-- Exact parts and sizes from your old script:
+local targetPartNames = {"RightUpperLeg", "LeftUpperLeg", "HeadHB", "HumanoidRootPart"}
+local targetSizes = {
+	RightUpperLeg = Vector3.new(13,13,13),
+	LeftUpperLeg = Vector3.new(13,13,13),
+	HeadHB = Vector3.new(20,20,20),
+	HumanoidRootPart = Vector3.new(13,13,13),
+}
+
+local function storeAndModifyForPlayer(plr)
+	if not plr or not plr.Character then return end
+	local id = plr.UserId
+	modified[id] = modified[id] or {}
+	for _, partName in ipairs(targetPartNames) do
+		local part = plr.Character:FindFirstChild(partName)
+		if part and part:IsA("BasePart") then
+			if not modified[id][partName] then
+				modified[id][partName] = {
+					CanCollide = part.CanCollide,
+					Transparency = part.Transparency,
+					Size = part.Size
+				}
+			end
+			pcall(function()
+				part.CanCollide = false
+				-- original script used Transparency = 10; that's invalid range (0-1).
+				-- We'll set fully invisible (1) to match intent.
+				part.Transparency = 1
+				local newSize = targetSizes[partName] or (part.Size * 1.5)
+				part.Size = newSize
+			end)
+		end
+	end
+end
+
+local function restoreForPlayer(plr)
+	if not plr or not plr.Character then return end
+	local id = plr.UserId
+	local data = modified[id]
+	if not data then return end
+	for partName, props in pairs(data) do
+		local part = plr.Character:FindFirstChild(partName)
+		if part and part:IsA("BasePart") then
+			pcall(function()
+				part.CanCollide = props.CanCollide
+				part.Transparency = props.Transparency
+				part.Size = props.Size
+			end)
+		end
+	end
+	modified[id] = nil
+end
+
+-- restore when a player leaves
+Players.PlayerRemoving:Connect(function(plr)
+	restoreForPlayer(plr)
+end)
+
+-- Heartbeat loop to apply modifications while enabled
+local loopConnection
+local function startLoop()
+	if loopConnection then return end
+	loopConnection = RunService.Heartbeat:Connect(function()
+		if not enabled then return end
+		for _, plr in pairs(Players:GetPlayers()) do
+			if plr ~= localPlayer and plr.Character then
+				storeAndModifyForPlayer(plr)
+			end
+		end
+	end)
+end
+
+local function stopLoop()
+	if loopConnection then
+		loopConnection:Disconnect()
+		loopConnection = nil
+	end
+	-- restore all
+	for _, plr in pairs(Players:GetPlayers()) do
+		restoreForPlayer(plr)
+	end
+	modified = {}
+end
+
+-- Toggle UI with K (keeps Ton behavior)
+local uiVisible = true
+UserInputService.InputBegan:Connect(function(input, typing)
+	if typing then return end
+	if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.K then
+		uiVisible = not uiVisible
+		main.Visible = uiVisible
+	end
+end)
+
+-- Hook button to enable/disable hitbox expander (same button used previously)
+toggleButton.MouseButton1Click:Connect(function()
+	enabled = not enabled
+	if enabled then
+		toggleButton.Text = "Disable Silent Aim"
+		statusLabel.Text = "Silent Aim: ON"
+		TweenService:Create(indicator, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(100,220,100)}):Play()
+		startLoop()
+	else
+		toggleButton.Text = "Enable Silent Aim"
+		statusLabel.Text = "Silent Aim: OFF"
+		TweenService:Create(indicator, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(150,150,150)}):Play()
+		stopLoop()
+	end
+end)
+
+-- Hide button
+local hideToggled = false
+hideBtn.MouseButton1Click:Connect(function()
+	hideToggled = not hideToggled
+	if hideToggled then
+		main.Visible = false
+		hideBtn.Text = "Show Ton 618"
+	else
+		main.Visible = true
+		hideBtn.Text = "Hide Ton 618"
+	end
+end)
+
+-- Cleanup on local player removal
+localPlayer.AncestryChanged:Connect(function(_, parent)
+	if not parent then
+		stopLoop()
+	end
+end)
+
+-- initial indicator color
+indicator.BackgroundColor3 = Color3.fromRGB(150,150,150)
